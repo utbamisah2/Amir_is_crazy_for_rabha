@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Portrait Animation</title>
+<style>
+  body {
+    margin: 0;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const img = new Image();
+img.src = "dot_portrait_highres.png"; // MUST match filename exactly
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+img.onload = () => {
+  canvas.width = img.width;
+  canvas.height = img.height;
+
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  let points = [];
+
+  for (let y = 0; y < canvas.height; y += 3) {
+    for (let x = 0; x < canvas.width; x += 3) {
+      let i = (y * canvas.width + x) * 4;
+      let brightness = data[i];
+
+      if (brightness < 200) {
+        points.push({ x, y });
+      }
+    }
+  }
+
+  // shuffle for random reveal
+  points.sort(() => Math.random() - 0.5);
+
+  let index = 0;
+
+  function animate() {
+    for (let i = 0; i < 800 && index < points.length; i++, index++) {
+      let p = points[index];
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = "black";
+      ctx.fill();
+    }
+
+    if (index < points.length) {
+      requestAnimationFrame(animate);
+    }
+  }
+
+  animate();
+};
+</script>
+
+</body>
+</html>
